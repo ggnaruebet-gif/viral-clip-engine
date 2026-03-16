@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viral Clip Engine</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #1a1a24;
+  --border: #2a2a3a;
+  --accent: #7c4dff;
+  --accent2: #00e5ff;
+  --accent3: #ff6b6b;
+  --text: #e8e8f0;
+  --text2: #8888aa;
+  --text3: #555570;
+  --success: #00e676;
+  --warning: #ffab40;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Sarabun', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BG grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(124,77,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,77,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* HEADER */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0 32px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+
+.logo {
+  font-family: 'Space Mono', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent2);
+  letter-spacing: 2px;
+}
+
+.logo span { color: var(--accent); }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 28px;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Sarabun', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.tab.active {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.tab:hover:not(.active) { color: var(--text); background: var(--bg3); }
+
+/* PANELS */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* CARD */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--accent2);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  background: var(--accent2);
+  border-radius: 2px;
+}
+
+/* FORM ELEMENTS */
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+input[type="text"], input[type="password"], textarea, select {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: var(--text);
+  font-family: 'Sarabun', sans-serif;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+}
+
+textarea { resize: vertical; min-height: 80px; }
+
+select option { background: var(--bg3); }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.form-group { margin-bottom: 16px; }
+
+/* EMOTION TAGS */
+.emotion-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.emotion-tag {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.emotion-tag:hover { border-color: var(--accent); color: var(--text); }
+
+.emotion-tag.selected {
+  background: rgba(124,77,255,0.2);
+  border-color: var(--accent);
+  color: var(--accent2);
+}
+
+/* TOGGLE */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.toggle-row:last-child { border-bottom: none; }
+
+.toggle-label { font-size: 14px; color: var(--text); }
+.toggle-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+.toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.toggle input { opacity: 0; width: 0; height: 0; }
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.toggle-slider::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  background: var(--text3);
+  border-radius: 50%;
+  transition: 0.2s;
+}
+
+.toggle input:checked + .toggle-slider { background: var(--accent); border-color: var(--accent); }
+.toggle input:checked + .toggle-slider::after { transform: translateX(20px); background: #fff; }
+
+/* BUTTONS */
+.btn {
+  padding: 12px 24px;
+  border-radius: 10px;
+  border: none;
+  font-family: 'Sarabun', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: #9c6fff; transform: translateY(-1px); }
+
+.btn-secondary {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent2); }
+
+.btn-danger {
+  background: rgba(255,107,107,0.15);
+  border: 1px solid var(--accent3);
+  color: var(--accent3);
+}
+.btn-danger:hover { background: rgba(255,107,107,0.25); }
+
+.btn-generate {
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+  background: linear-gradient(135deg, var(--accent), #b06fff);
+  color: #fff;
+  border-radius: 12px;
+  border: none;
+  font-family: 'Sarabun', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+}
+
+.btn-generate:hover { opacity: 0.9; transform: translateY(-2px); }
+.btn-generate:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* API SECTION */
+.api-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.api-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+  min-width: 80px;
+  text-align: center;
+}
+
+.api-badge.gemini { background: rgba(0,229,255,0.15); color: var(--accent2); border: 1px solid rgba(0,229,255,0.3); }
+.api-badge.openai { background: rgba(0,230,118,0.15); color: var(--success); border: 1px solid rgba(0,230,118,0.3); }
+
+.api-input-wrap {
+  flex: 1;
+  position: relative;
+}
+
+.api-input-wrap input {
+  padding-right: 44px;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+}
+
+.api-eye {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px;
+}
+
+.api-eye:hover { color: var(--text2); }
+
+.api-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text3);
+  flex-shrink: 0;
+}
+
+.api-status.active { background: var(--success); box-shadow: 0 0 8px var(--success); }
+
+/* AI SELECTOR */
+.ai-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ai-option {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 13px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  font-family: 'Sarabun', sans-serif;
+}
+
+.ai-option.selected {
+  border-color: var(--accent2);
+  color: var(--accent2);
+  background: rgba(0,229,255,0.08);
+}
+
+/* OUTPUT */
+.output-area {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  min-height: 200px;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  font-family: 'Sarabun', sans-serif;
+  color: var(--text);
+  position: relative;
+}
+
+.output-placeholder {
+  color: var(--text3);
+  text-align: center;
+  padding: 60px 20px;
+  font-size: 14px;
+}
+
+/* SCENE CARDS */
+.scene-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.scene-header {
+  background: var(--bg3);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.scene-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.scene-type {
+  font-size: 12px;
+  color: var(--text2);
+  padding: 3px 10px;
+  background: rgba(124,77,255,0.15);
+  border-radius: 20px;
+  border: 1px solid rgba(124,77,255,0.3);
+}
+
+.scene-body { padding: 16px; }
+
+.scene-section {
+  margin-bottom: 14px;
+}
+
+.scene-section-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--accent2);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.scene-content {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.dialogue-text {
+  font-size: 16px;
+  color: var(--accent2);
+  font-weight: 600;
+  background: rgba(0,229,255,0.05);
+  border-color: rgba(0,229,255,0.2);
+}
+
+/* METADATA */
+.meta-section {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.meta-header {
+  background: var(--bg3);
+  padding: 10px 16px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--warning);
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--border);
+}
+
+.meta-body { padding: 16px; font-size: 14px; line-height: 1.8; }
+
+.hashtag-row { margin-bottom: 10px; }
+.platform-label {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'Space Mono', monospace;
+  margin-bottom: 4px;
+}
+
+.hashtags { color: var(--accent); font-size: 13px; }
+
+/* COPY BTN */
+.copy-btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.copy-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+/* SERIES PANEL */
+.episode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.episode-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+.ep-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  min-width: 30px;
+}
+
+.ep-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 14px;
+  font-family: 'Sarabun', sans-serif;
+  outline: none;
+}
+
+.ep-status {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  color: var(--text3);
+}
+
+.ep-status.done { color: var(--success); border-color: var(--success); background: rgba(0,230,118,0.1); }
+.ep-status.current { color: var(--warning); border-color: var(--warning); background: rgba(255,171,64,0.1); }
+
+/* LOADING */
+.loading {
+  display: none;
+  text-align: center;
+  padding: 40px;
+  color: var(--text2);
+}
+
+.loading.active { display: block; }
+
+.loading-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.loading-dots span {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: bounce 1.2s infinite;
+}
+
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; background: var(--accent2); }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; background: var(--accent3); }
+
+@keyframes bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-10px); }
+}
+
+/* PROMPT TRANSFORM BADGE */
+.transform-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: rgba(255,107,107,0.1);
+  border: 1px solid rgba(255,107,107,0.3);
+  border-radius: 20px;
+  font-size: 12px;
+  color: var(--accent3);
+  margin-left: 8px;
+}
+
+/* CHARSHEET UPLOAD */
+.charsheet-upload-area {
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  overflow: hidden;
+  min-height: 100px;
+}
+
+.charsheet-upload-area:hover {
+  border-color: var(--accent);
+  background: rgba(124,77,255,0.05);
+}
+
+.charsheet-preview-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  gap: 6px;
+}
+
+.upload-icon { font-size: 28px; }
+.upload-text { font-size: 14px; color: var(--text2); font-weight: 600; }
+.upload-sub { font-size: 12px; color: var(--text3); }
+
+.charsheet-preview-img {
+  position: relative;
+  width: 100%;
+}
+
+.charsheet-preview-img img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  display: block;
+  background: var(--bg);
+  padding: 8px;
+}
+
+.charsheet-preview-img .img-overlay {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.img-overlay-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Sarabun', sans-serif;
+}
+
+.img-overlay-btn.change {
+  background: rgba(124,77,255,0.8);
+  color: #fff;
+}
+
+.img-overlay-btn.remove {
+  background: rgba(255,107,107,0.8);
+  color: #fff;
+}
+
+/* AFFILIATE CONTENT GRID */
+.aff-content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.aff-content-btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.aff-content-btn:hover { border-color: var(--accent); color: var(--text); }
+
+.aff-content-btn.selected {
+  background: rgba(124,77,255,0.2);
+  border-color: var(--accent);
+  color: var(--accent2);
+  font-weight: 600;
+}
+
+/* SCENE PROMPT BLOCK */
+.flow-prompt-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.flow-prompt-header {
+  background: var(--bg3);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.flow-prompt-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+
+.flow-prompt-body {
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.flow-prompt-en {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  background: rgba(0,229,255,0.05);
+  border: 1px solid rgba(0,229,255,0.15);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--accent2);
+  line-height: 1.9;
+  margin-top: 8px;
+  word-break: break-word;
+}
+
+.dialogue-chip {
+  display: inline-block;
+  background: rgba(124,77,255,0.15);
+  border: 1px solid rgba(124,77,255,0.3);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 14px;
+  color: var(--accent2);
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* RESPONSIVE */
+/* ========== MOBILE RESPONSIVE ========== */
+@media (max-width: 768px) {
+
+  /* Container */
+  .container { padding: 12px; }
+
+  /* Header */
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 0 20px;
+  }
+  .header-right { width: 100%; justify-content: space-between; }
+
+  /* Tabs — scrollable horizontal */
+  .tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding: 4px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    font-size: 13px;
+    white-space: nowrap;
+    min-height: 44px;
+  }
+
+  /* Grid layouts → single column */
+  .form-row { grid-template-columns: 1fr; }
+  #panel-single > div,
+  #panel-affiliate > div {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Cards */
+  .card { padding: 16px; margin-bottom: 14px; }
+
+  /* Emotion tags — bigger touch targets */
+  .emotion-grid { gap: 8px; }
+  .emotion-tag {
+    padding: 9px 14px;
+    font-size: 14px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Affiliate content grid */
+  .aff-content-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .aff-content-btn { padding: 12px 8px; font-size: 13px; min-height: 44px; }
+
+  /* Buttons — bigger tap targets */
+  .btn { min-height: 44px; font-size: 14px; }
+  .btn-generate { padding: 18px; font-size: 16px; min-height: 56px; }
+
+  /* Inputs — bigger on mobile */
+  input[type="text"],
+  input[type="password"],
+  textarea,
+  select {
+    font-size: 16px; /* prevents iOS zoom */
+    min-height: 44px;
+    padding: 12px 14px;
+  }
+  textarea { min-height: 80px; }
+
+  /* Upload areas */
+  .charsheet-upload-area { min-height: 90px; }
+  .charsheet-preview-img img { max-height: 160px; }
+  .upload-icon { font-size: 24px; }
+  .upload-text { font-size: 13px; }
+  .upload-sub { font-size: 11px; }
+
+  /* API cards */
+  .api-card { flex-wrap: wrap; gap: 10px; padding: 14px; }
+  .api-badge { min-width: 70px; }
+
+  /* Scene cards */
+  .scene-header { padding: 10px 12px; flex-wrap: wrap; gap: 6px; }
+  .scene-body { padding: 12px; }
+  .scene-content { font-size: 13px; padding: 10px; }
+  .dialogue-text { font-size: 15px; }
+
+  /* Flow prompt */
+  .flow-prompt-body { padding: 12px; }
+  .flow-prompt-en { font-size: 11px; }
+
+  /* Episode list */
+  .episode-item { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+  .ep-input { min-width: 0; width: 100%; }
+
+  /* Copy btn */
+  .copy-btn { padding: 8px 14px; font-size: 13px; min-height: 36px; }
+
+  /* Series buttons */
+  #panel-series .card > div:last-child { flex-direction: column; }
+  #panel-series .card > div:last-child .btn { width: 100%; justify-content: center; }
+
+  /* Output area */
+  .output-placeholder { padding: 40px 16px; font-size: 14px; }
+
+  /* Meta section */
+  .meta-body { font-size: 13px; padding: 12px; }
+
+  /* AI selector */
+  .ai-selector { gap: 8px; }
+  .ai-option { padding: 12px 8px; font-size: 14px; min-height: 44px; }
+
+  /* Toggle */
+  .toggle-row { padding: 14px 0; gap: 12px; align-items: flex-start; }
+  .toggle-label { font-size: 14px; }
+
+  /* Section titles */
+  .section-title { font-size: 16px; }
+
+  /* Analysis box */
+  #affAnalysisContent { font-size: 13px; }
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+
+.info-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  background: rgba(124,77,255,0.1);
+  border: 1px solid rgba(124,77,255,0.2);
+  color: var(--text2);
+  margin-right: 6px;
+  margin-bottom: 6px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.section-sub {
+  font-size: 13px;
+  color: var(--text3);
+  margin-bottom: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">VIRAL<span>CLIP</span>ENGINE</div>
+    <div class="header-right">
+      <span id="apiStatusText" style="font-size:12px;color:var(--text3)">ยังไม่ได้ตั้ง API</span>
+      <button class="btn btn-secondary" style="padding:8px 16px;font-size:13px" onclick="showTab('settings')">⚙ Settings</button>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('single')">คลิปเดี่ยว</button>
+    <button class="tab" onclick="showTab('series')">ซีรีย์ / ต่อเนื่อง</button>
+    <button class="tab" onclick="showTab('affiliate')">🔮 Affiliate / ทำนาย</button>
+    <button class="tab" onclick="showTab('settings')">API Settings</button>
+  </div>
+
+  <!-- ===== PANEL: SINGLE ===== -->
+  <div id="panel-single" class="panel active">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+      <!-- LEFT: INPUT -->
+      <div>
+        <div class="card">
+          <div class="card-title">Input</div>
+
+          <div class="form-group">
+            <label>Topic / เรื่องที่จะทำ *</label>
+            <textarea id="topic" placeholder="เช่น หมาบ่นเจ้าของไม่พาเดิน, กระเป๋าเงินร้องไห้, ข้าวผัดโกรธซอส..." rows="3"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Mode</label>
+            <div class="ai-selector">
+              <div class="ai-option selected" onclick="setMode('auto',this)">🎲 Auto (สุ่มทั้งหมด)</div>
+              <div class="ai-option" onclick="setMode('manual',this)">✏️ Manual (กำหนดเอง)</div>
+            </div>
+          </div>
+
+          <div id="manual-fields" style="display:none">
+            <div class="form-row">
+              <div class="form-group">
+                <label>ตัวละคร</label>
+                <input type="text" id="character" placeholder="เช่น angry coffee cup">
+              </div>
+              <div class="form-group">
+                <label>World / ฉาก</label>
+                <select id="world">
+                  <option value="">Auto</option>
+                  <option>Skin World</option>
+                  <option>Inside Body World</option>
+                  <option>Liquid Macro World</option>
+                  <option>Food World</option>
+                  <option>Mechanical World</option>
+                  <option>Micro Biology World</option>
+                  <option>Street World</option>
+                  <option>Bathroom World</option>
+                  <option>Kitchen World</option>
+                  <option>Office World</option>
+                  <option>Night City World</option>
+                  <option>Nature Micro World</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Tone</label>
+                <select id="tone">
+                  <option value="">Auto</option>
+                  <option>ตลก</option>
+                  <option>ดราม่า</option>
+                  <option>น่ากลัว</option>
+                  <option>อบอุ่น</option>
+                  <option>เซอร์ไพรส์</option>
+                  <option>สยองขวัญ</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Ending Style</label>
+                <select id="ending">
+                  <option value="">Auto</option>
+                  <option>twist</option>
+                  <option>loop</option>
+                  <option>shock</option>
+                  <option>funny</option>
+                  <option>cliffhanger</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Hook Style</label>
+              <select id="hook">
+                <option value="">Auto</option>
+                <option>sudden chaos opening</option>
+                <option>unexpected visual shock moment</option>
+                <option>dramatic screaming start</option>
+                <option>instant problem reveal</option>
+                <option>object comes to life suddenly</option>
+                <option>character breaks fourth wall immediately</option>
+                <option>panic reaction start</option>
+                <option>visual disaster moment</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Visual Style</label>
+              <select id="vstyle">
+                <option value="">Auto</option>
+                <option>3D semi-realistic Pixar-inspired stylized realism</option>
+                <option>Unreal Engine cinematic rendering style</option>
+                <option>ultra detailed PBR material realism</option>
+                <option>stylized animated film rendering</option>
+                <option>anime inspired 3D cel shading style</option>
+                <option>claymation tactile texture style</option>
+                <option>dark gothic cinematic render style</option>
+                <option>bright saturated commercial animation style</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>อารมณ์ตัวละคร (เลือกได้หลายอย่าง)</label>
+            <div class="emotion-grid" id="emotionGrid">
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😡 extreme anger</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😱 dramatic panic</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😳 embarrassed meltdown</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😒 sarcastic frustration</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😲 shock disbelief</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😭 crying breakdown</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😤 overdramatic screaming</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😠 annoyed irritated</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😅 nervous awkward</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😈 evil mischievous</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😔 hopeless despair</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😂 hysterical laughing</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😤 jealous rage</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😌 smug satisfaction</div>
+              <div class="emotion-tag" onclick="toggleEmotion(this)">😵 confused dazed</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Prompt Transformation</label>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Character Sheet Mode <span class="transform-badge">🔄 Transformation</span></div>
+                <div class="toggle-sub">ใช้กับ character sheet ที่มีอยู่แล้ว — prompt จะอ้างอิง character เดิมของคุณ</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="charSheetMode" onchange="toggleCharSheet(this)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div id="charSheetField" style="display:none;margin-top:12px">
+              <div class="charsheet-upload-area" id="charSheetUploadArea" onclick="document.getElementById('charSheetImg').click()">
+                <input type="file" id="charSheetImg" accept="image/*" style="display:none" onchange="handleCharSheetImage(this,'single')">
+                <div id="charSheetPreview" class="charsheet-preview-empty">
+                  <div class="upload-icon">🖼</div>
+                  <div class="upload-text">คลิกเพื่ออัปโหลด Character Sheet</div>
+                  <div class="upload-sub">รองรับ JPG, PNG, WEBP</div>
+                </div>
+              </div>
+              <div style="margin:10px 0;text-align:center;font-size:12px;color:var(--text3)">— หรือพิมพ์ description เอง —</div>
+              <textarea id="charSheetDesc" placeholder="เช่น: orange tabby cat, round face, big green eyes, wearing red scarf, chibi style..." rows="3"></textarea>
+            </div>
+          </div>
+
+          <!-- AI Selector -->
+          <div class="form-group">
+            <label>ใช้ AI</label>
+            <div class="ai-selector">
+              <div class="ai-option selected" id="aiGemini" onclick="selectAI('gemini')">✦ Gemini</div>
+              <div class="ai-option" id="aiOpenAI" onclick="selectAI('openai')">◈ OpenAI GPT</div>
+            </div>
+          </div>
+
+          <button class="btn-generate" id="generateBtn" onclick="generateClip()">
+            ✦ สร้างคลิป
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT: OUTPUT -->
+      <div>
+        <div class="card">
+          <div class="card-title" style="justify-content:space-between">
+            <span>Output</span>
+            <button class="copy-btn" onclick="copyAll()">Copy ทั้งหมด</button>
+          </div>
+
+          <div class="loading" id="loading">
+            <div class="loading-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <div id="loadingText">กำลังสร้างเนื้อเรื่อง...</div>
+          </div>
+
+          <div id="outputContainer">
+            <div class="output-placeholder">
+              ⬅ กรอก topic และกด "สร้างคลิป"<br>
+              <span style="font-size:12px;color:var(--text3)">Output จะแสดงที่นี่</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== PANEL: SERIES ===== -->
+  <div id="panel-series" class="panel">
+    <div class="card">
+      <div class="card-title">Series Setup</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>ชื่อซีรีย์</label>
+          <input type="text" id="seriesName" placeholder="เช่น ชีวิตกระเป๋าเงิน Season 1">
+        </div>
+        <div class="form-group">
+          <label>ตัวละครหลัก (ต้องเหมือนกันทุกตอน)</label>
+          <input type="text" id="seriesChar" placeholder="เช่น dramatic wallet character">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>จำนวนตอน</label>
+          <select id="epCount" onchange="generateEpList()">
+            <option value="3">3 ตอน</option>
+            <option value="5" selected>5 ตอน</option>
+            <option value="7">7 ตอน</option>
+            <option value="10">10 ตอน</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tone หลักของซีรีย์</label>
+          <select id="seriesTone">
+            <option value="">Auto</option>
+            <option>ตลก</option>
+            <option>ดราม่า</option>
+            <option>น่ากลัว</option>
+            <option>อบอุ่น</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Character Sheet (ใช้กับทุกตอน)</label>
+        <div class="charsheet-upload-area" onclick="document.getElementById('seriesCharSheetImg').click()">
+          <input type="file" id="seriesCharSheetImg" accept="image/*" style="display:none" onchange="handleCharSheetImage(this,'series')">
+          <div id="seriesCharSheetPreview" class="charsheet-preview-empty">
+            <div class="upload-icon">🖼</div>
+            <div class="upload-text">คลิกเพื่ออัปโหลด Character Sheet</div>
+            <div class="upload-sub">รองรับ JPG, PNG, WEBP</div>
+          </div>
+        </div>
+        <div style="margin:10px 0;text-align:center;font-size:12px;color:var(--text3)">— หรือพิมพ์ description เอง —</div>
+        <textarea id="seriesCharSheet" placeholder="วาง character description ที่ต้องการใช้ตลอดซีรีย์..." rows="3"></textarea>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-title">กำหนดเนื้อเรื่องแต่ละตอน</div>
+      <div class="section-sub">กำหนดฉาก/เรื่องของแต่ละตอนเอง หรือปล่อยว่างให้ AI คิดให้</div>
+
+      <div class="episode-list" id="episodeList"></div>
+
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-primary" onclick="generateCurrentEp()">▶ สร้างตอนปัจจุบัน</button>
+        <button class="btn btn-secondary" onclick="generateAllEps()">⚡ สร้างทั้งหมด</button>
+      </div>
+    </div>
+
+    <div class="card" id="seriesOutput" style="display:none">
+      <div class="card-title" style="justify-content:space-between">
+        <span>Series Output</span>
+        <button class="copy-btn" onclick="copyAll('series')">Copy ทั้งหมด</button>
+      </div>
+      <div id="seriesOutputContainer"></div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: AFFILIATE / ทำนาย ===== -->
+  <div id="panel-affiliate" class="panel">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+      <!-- LEFT: INPUT -->
+      <div>
+        <div class="card">
+          <div class="card-title">อัปโหลดสินค้า + ตัวละคร</div>
+
+          <!-- Product Image -->
+          <div class="form-group">
+            <label>รูปสินค้า (Affiliate) *</label>
+            <div class="charsheet-upload-area" onclick="document.getElementById('affProductImg').click()">
+              <input type="file" id="affProductImg" accept="image/*" style="display:none" onchange="handleAffImage(this,'product')">
+              <div id="affProductPreview" class="charsheet-preview-empty">
+                <div class="upload-icon">🛍</div>
+                <div class="upload-text">อัปโหลดรูปสินค้า</div>
+                <div class="upload-sub">AI จะวิเคราะห์สินค้าอัตโนมัติ</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Character Image -->
+          <div class="form-group">
+            <label>รูปตัวละคร / Character Sheet (ใช้คู่กับสินค้า)</label>
+            <div class="charsheet-upload-area" onclick="document.getElementById('affCharImg').click()">
+              <input type="file" id="affCharImg" accept="image/*" style="display:none" onchange="handleAffImage(this,'char')">
+              <div id="affCharPreview" class="charsheet-preview-empty">
+                <div class="upload-icon">🎭</div>
+                <div class="upload-text">อัปโหลด Character Sheet</div>
+                <div class="upload-sub">ภาพตัวละครที่จะถือ/โปรโมทสินค้า</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Content Type -->
+          <div class="form-group">
+            <label>แนวเนื้อเรื่อง</label>
+            <div class="aff-content-grid" id="affContentGrid">
+              <div class="aff-content-btn selected" onclick="selectAffContent(this,'ทำนาย/ดูดวง')">🔮 ทำนาย / ดูดวง</div>
+              <div class="aff-content-btn" onclick="selectAffContent(this,'รีวิวขายของ')">🛒 รีวิวขายของ</div>
+              <div class="aff-content-btn" onclick="selectAffContent(this,'ตัวละครบ่นแนะนำสินค้า')">😤 ตัวละครบ่นแนะนำ</div>
+              <div class="aff-content-btn" onclick="selectAffContent(this,'เปิดเผยความลับสินค้า')">🤫 เปิดความลับ</div>
+              <div class="aff-content-btn" onclick="selectAffContent(this,'ก่อน/หลังใช้สินค้า')">✨ Before / After</div>
+              <div class="aff-content-btn" onclick="selectAffContent(this,'ตัวละครสาธิตสินค้าตลก')">😂 สาธิตตลก</div>
+            </div>
+          </div>
+
+          <!-- Tone -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tone</label>
+              <select id="affTone">
+                <option>ตลก / Viral</option>
+                <option>ลึกลับ / ทำนาย</option>
+                <option>น่ากลัว / Shock</option>
+                <option>อบอุ่น / Soft Sell</option>
+                <option>ดราม่า</option>
+                <option>เซอร์ไพรส์</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Visual Style</label>
+              <select id="affStyle">
+                <option value="">Auto</option>
+                <option>3D semi-realistic Pixar-inspired stylized realism</option>
+                <option>Unreal Engine cinematic rendering style</option>
+                <option>ultra detailed PBR material realism</option>
+                <option>stylized animated film rendering</option>
+                <option>anime inspired 3D cel shading style</option>
+                <option>claymation tactile texture style</option>
+                <option>dark gothic cinematic render style</option>
+                <option>bright saturated commercial animation style</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Emotion -->
+          <div class="form-group">
+            <label>อารมณ์ตัวละคร</label>
+            <div class="emotion-grid" id="affEmotionGrid">
+              <div class="emotion-tag" onclick="toggleAffEmotion(this)">😡 extreme anger</div>
+              <div class="emotion-tag" onclick="toggleAffEmotion(this)">😱 dramatic panic</div>
+              <div class="emotion-tag" onclick="toggleAffEmotion(this)">😲 shock disbelief</div>
+              <div class="emotion-tag" onclick="toggleAffEmotion(this)">😒 sarcastic</div>
+              <div class="emotion-tag" onclick="toggleAffEmotion(this)">🔮 mysterious</div>
+              <div class="emotion-tag" onclick="toggleAffEmotion(this)">😤 overdramatic</div>
+              <div class="emotion-tag" onclick="toggleAffEmotion(this)">😈 mischievous</div>
+              <div class="emotion-tag" onclick="toggleAffEmotion(this)">😌 confident</div>
+            </div>
+          </div>
+
+          <!-- Ending -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Ending Style</label>
+              <select id="affEnding">
+                <option value="">Auto</option>
+                <option>CTA ปักตะกร้า</option>
+                <option>FOMO ของหมดแล้ว</option>
+                <option>twist เปิดเผยความจริง</option>
+                <option>loop ดูซ้ำ</option>
+                <option>cliffhanger อยากรู้ต่อ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>จำนวน Scene</label>
+              <select id="affSceneCount">
+                <option value="3">3 Scene</option>
+                <option value="5" selected>5 Scene</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- AI -->
+          <div class="form-group">
+            <label>ใช้ AI</label>
+            <div class="ai-selector">
+              <div class="ai-option selected" id="affAiGemini" onclick="selectAffAI('gemini')">✦ Gemini</div>
+              <div class="ai-option" id="affAiOpenAI" onclick="selectAffAI('openai')">◈ OpenAI GPT</div>
+            </div>
+          </div>
+
+          <button class="btn-generate" id="affGenerateBtn" onclick="generateAffiliate()">
+            🔮 วิเคราะห์ + สร้าง Prompt
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT: OUTPUT -->
+      <div>
+        <div class="card">
+          <div class="card-title" style="justify-content:space-between">
+            <span>Output — Transformation Prompt</span>
+            <button class="copy-btn" onclick="copyAffOutput()">Copy ทั้งหมด</button>
+          </div>
+
+          <!-- Product Analysis Result -->
+          <div id="affAnalysisBox" style="display:none;margin-bottom:16px">
+            <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent2);letter-spacing:1px;margin-bottom:8px">🔍 PRODUCT ANALYSIS</div>
+            <div id="affAnalysisContent" style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;line-height:1.8;color:var(--text2)"></div>
+          </div>
+
+          <!-- Flow Prompt Info -->
+          <div style="background:rgba(124,77,255,0.08);border:1px solid rgba(124,77,255,0.2);border-radius:10px;padding:12px;margin-bottom:16px;font-size:12px;color:var(--text2);line-height:1.7">
+            <span style="color:var(--accent);font-weight:700">Transformation Prompt สำหรับ Flow AI</span><br>
+            ใช้ <strong style="color:var(--accent2)">2 ภาพ</strong> ในการ generate 1 ภาพ — ภาพตัวละคร + ภาพสินค้า → Flow สร้างภาพตัวละครถือ/โปรโมทสินค้า
+          </div>
+
+          <div class="loading" id="affLoading">
+            <div class="loading-dots"><span></span><span></span><span></span></div>
+            <div id="affLoadingText">วิเคราะห์สินค้าและสร้าง prompt...</div>
+          </div>
+
+          <div id="affOutputContainer">
+            <div class="output-placeholder">
+              ⬅ อัปโหลดรูปสินค้า + เลือก options<br>
+              <span style="font-size:12px;color:var(--text3)">จะได้ Transformation Prompt พร้อมใช้ใน Flow AI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== PANEL: SETTINGS ===== -->
+  <div id="panel-settings" class="panel">
+    <div class="card">
+      <div class="card-title">API Keys</div>
+
+      <div class="section-sub">ใส่ API Key ที่ต้องการใช้ สามารถเพิ่ม/ลบได้ตามต้องการ</div>
+
+      <!-- Gemini -->
+      <div class="api-card">
+        <div class="api-badge gemini">GEMINI</div>
+        <div class="api-input-wrap">
+          <input type="password" id="geminiKey" placeholder="AIza..." onchange="saveKey('gemini')">
+          <button class="api-eye" onclick="toggleKey('geminiKey')">👁</button>
+        </div>
+        <div class="api-status" id="geminiStatus"></div>
+        <button class="btn btn-danger" style="padding:8px 14px;font-size:12px" onclick="clearKey('gemini')">ลบ</button>
+      </div>
+
+      <!-- OpenAI -->
+      <div class="api-card">
+        <div class="api-badge openai">OPENAI</div>
+        <div class="api-input-wrap">
+          <input type="password" id="openaiKey" placeholder="sk-..." onchange="saveKey('openai')">
+          <button class="api-eye" onclick="toggleKey('openaiKey')">👁</button>
+        </div>
+        <div class="api-status" id="openaiStatus"></div>
+        <button class="btn btn-danger" style="padding:8px 14px;font-size:12px" onclick="clearKey('openai')">ลบ</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="card-title">Default Settings</div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Character Sheet Mode เปิดเสมอ</div>
+          <div class="toggle-sub">ทุก prompt จะใช้ character sheet ที่กำหนดไว้</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="defaultCharSheet">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Auto-copy output หลังสร้าง</div>
+          <div class="toggle-sub">Copy output ไปยัง clipboard อัตโนมัติ</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="autoCopy">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="card-title">System Prompt Preview</div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:12px;color:var(--text2);line-height:1.8;max-height:200px;overflow-y:auto;font-family:'Space Mono',monospace">
+        ROLE: Viral Clip Engine<br>
+        MISSION: Generate viral 5-scene short-form video structures<br>
+        OUTPUT: 5 scenes × (Image Prompt EN + Camera + Dialogue TH) + Caption + Hashtags<br>
+        STRUCTURE: Hook → Problem → Escalation → Twist → Punchline+CTA+FOMO<br>
+        CHARACTER: Semi-living objects with emotions, identity locked across scenes
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ========== CHARSHEET IMAGE HANDLING ==========
+let charSheetImageData = { single: null, series: null }; // base64
+
+function handleCharSheetImage(input, mode) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const base64 = e.target.result; // data:image/...;base64,...
+    charSheetImageData[mode] = base64;
+    const previewId = mode === 'single' ? 'charSheetPreview' : 'seriesCharSheetPreview';
+    const preview = document.getElementById(previewId);
+    preview.className = 'charsheet-preview-img';
+    preview.innerHTML = `
+      <img src="${base64}" alt="Character Sheet">
+      <div class="img-overlay">
+        <button class="img-overlay-btn change" onclick="event.stopPropagation();document.getElementById('${mode === 'single' ? 'charSheetImg' : 'seriesCharSheetImg'}').click()">เปลี่ยน</button>
+        <button class="img-overlay-btn remove" onclick="event.stopPropagation();removeCharSheet('${mode}')">ลบ</button>
+      </div>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeCharSheet(mode) {
+  charSheetImageData[mode] = null;
+  const previewId = mode === 'single' ? 'charSheetPreview' : 'seriesCharSheetPreview';
+  const imgInputId = mode === 'single' ? 'charSheetImg' : 'seriesCharSheetImg';
+  document.getElementById(previewId).className = 'charsheet-preview-empty';
+  document.getElementById(previewId).innerHTML = `
+    <div class="upload-icon">🖼</div>
+    <div class="upload-text">คลิกเพื่ออัปโหลด Character Sheet</div>
+    <div class="upload-sub">รองรับ JPG, PNG, WEBP</div>`;
+  document.getElementById(imgInputId).value = '';
+}
+
+// ========== STATE ==========
+let currentMode = 'auto';
+let selectedAI = 'gemini';
+let selectedEmotions = [];
+let currentEpisode = 1;
+
+const LIBRARIES = {
+  actions: ['jumping in panic','screaming loudly','running chaotically','fast chaotic movement','stumbling backward in shock','falling dramatically to the ground','crawling away in fear','hiding face in both hands','throwing objects in anger','smashing fist on surface','stomping feet furiously','pointing finger aggressively','wild hand waving','rapid shaking reaction','sudden splash reaction','spinning in disbelief','covering mouth in shock','jaw dropping wide open','objects exploding around','dramatic fall down'],
+  cameras: ['extreme close-up shot','close-up shot','medium close-up shot','medium shot','wide shot','low angle shot','high angle shot','bird\'s eye view shot','worm\'s eye view shot','dutch angle shot','slow zoom in shot','fast zoom in shot','dramatic push in shot','point of view shot','over the shoulder shot'],
+  emotions: ['extreme anger reaction','dramatic panic reaction','embarrassed meltdown reaction','sarcastic frustration reaction','shock disbelief reaction','crying emotional breakdown','overdramatic screaming reaction','annoyed irritated reaction','nervous awkward reaction','evil mischievous reaction'],
+  environments: ['messy bathroom environment','street market chaos','restaurant kitchen scene','office desk chaos','night street neon alley','convenience store interior','tiny apartment kitchen','fast food restaurant chaos','crowded night market scene','small apartment bedroom'],
+  lightings: ['cinematic rim lighting','dramatic contrast lighting','neon cyberpunk lighting','warm sunset lighting','cold moonlight lighting','low key dramatic lighting','volumetric fog lighting','fire glow warm lighting','harsh interrogation spotlight','golden hour warm glow'],
+  hooks: ['sudden chaos opening','unexpected visual shock moment','dramatic screaming start','instant problem reveal','object comes to life suddenly','character breaks fourth wall immediately','panic reaction start','visual disaster moment','object fights back suddenly','character realizes terrible mistake'],
+  styles: ['3D semi-realistic Pixar-inspired stylized realism','Unreal Engine cinematic rendering style','ultra detailed PBR material realism','stylized animated film rendering','anime inspired 3D cel shading style','claymation tactile texture style','dark gothic cinematic render style','bright saturated commercial animation style']
+};
+
+const SCENE_TYPES = ['HOOK','PROBLEM','ESCALATION','TWIST','PUNCHLINE + CTA + FOMO'];
+
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// ========== UI FUNCTIONS ==========
+function showTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function setMode(mode, el) {
+  currentMode = mode;
+  document.querySelectorAll('#panel-single .ai-selector .ai-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('manual-fields').style.display = mode === 'manual' ? 'block' : 'none';
+}
+
+function selectAI(ai) {
+  selectedAI = ai;
+  document.getElementById('aiGemini').classList.toggle('selected', ai === 'gemini');
+  document.getElementById('aiOpenAI').classList.toggle('selected', ai === 'openai');
+}
+
+function toggleEmotion(el) {
+  el.classList.toggle('selected');
+  const emotion = el.textContent.replace(/^[^\w]+/, '').trim();
+  if (el.classList.contains('selected')) {
+    if (!selectedEmotions.includes(emotion)) selectedEmotions.push(emotion);
+  } else {
+    selectedEmotions = selectedEmotions.filter(e => e !== emotion);
+  }
+}
+
+function toggleCharSheet(cb) {
+  document.getElementById('charSheetField').style.display = cb.checked ? 'block' : 'none';
+}
+
+// ========== API KEYS ==========
+function saveKey(provider) {
+  const val = document.getElementById(provider + 'Key').value.trim();
+  if (val) {
+    sessionStorage.setItem(provider + '_key', val);
+    document.getElementById(provider + 'Status').classList.add('active');
+    // reset model cache เมื่อเปลี่ยน key
+    if (provider === 'gemini') { _geminiTextModel = null; _geminiVisionModel = null; }
+    updateApiStatus();
+  }
+}
+
+function clearKey(provider) {
+  sessionStorage.removeItem(provider + '_key');
+  document.getElementById(provider + 'Key').value = '';
+  document.getElementById(provider + 'Status').classList.remove('active');
+  updateApiStatus();
+}
+
+function toggleKey(id) {
+  const input = document.getElementById(id);
+  input.type = input.type === 'password' ? 'text' : 'password';
+}
+
+function updateApiStatus() {
+  const hasGemini = !!sessionStorage.getItem('gemini_key');
+  const hasOpenAI = !!sessionStorage.getItem('openai_key');
+  const statusText = document.getElementById('apiStatusText');
+  if (hasGemini && hasOpenAI) statusText.textContent = '✓ Gemini + OpenAI พร้อมใช้';
+  else if (hasGemini) statusText.textContent = '✓ Gemini พร้อมใช้';
+  else if (hasOpenAI) statusText.textContent = '✓ OpenAI พร้อมใช้';
+  else statusText.textContent = 'ยังไม่ได้ตั้ง API';
+  statusText.style.color = (hasGemini || hasOpenAI) ? 'var(--success)' : 'var(--text3)';
+}
+
+// ========== BUILD SYSTEM PROMPT ==========
+function buildSystemPrompt(isTransform, charSheet, isSeries, seriesContext) {
+  let prompt = `You are Viral Clip Engine. Generate a viral 5-scene short-form video structure.
+
+LIBRARIES AVAILABLE:
+- Actions: ${LIBRARIES.actions.slice(0,10).join(', ')}
+- Emotions: ${LIBRARIES.emotions.join(', ')}
+- Environments: ${LIBRARIES.environments.join(', ')}
+- Lightings: ${LIBRARIES.lightings.join(', ')}
+- Visual Styles: ${LIBRARIES.styles.join(', ')}
+- Viral Hooks: ${LIBRARIES.hooks.join(', ')}
+
+VIDEO STRUCTURE:
+Scene 1 — HOOK: Strong curiosity, use viral hook from library
+Scene 2 — PROBLEM: Introduce the problem
+Scene 3 — ESCALATION: Build tension
+Scene 4 — TWIST: Unexpected reversal
+Scene 5 — PUNCHLINE + CTA + FOMO: Funny payoff + call to action + make viewer feel they'll miss out
+
+CHARACTER RULE: All non-living objects are semi-living characters with emotions and personality. CHARACTER IDENTITY LOCK: same character across all 5 scenes.
+
+FOR EACH SCENE OUTPUT EXACTLY THIS FORMAT:
+
+🎬 SCENE [N] — [TYPE]
+
+📸 IMAGE PROMPT
+Character: [description in English]
+Object / Prop: [props in English]
+Environment: [environment in English]
+Action: [action in English]
+Emotion: [emotion in English]
+Camera Angle: [from library]
+Composition: [centered / rule of thirds / etc]
+Lighting: [from library]
+Texture Detail: [surface details]
+Atmosphere: [mood/atmosphere]
+Style: [visual style]
+Render Quality: ultra detailed, cinematic render, 8k
+
+🎥 CAMERA
+[Cinematic camera description]
+
+💬 DIALOGUE
+[Thai dialogue, rant style, 8-14 words max]
+
+---
+
+After scene 5, output:
+
+📱 POST METADATA
+
+Caption: [short Thai caption]
+
+#️⃣ Hashtags:
+TikTok: [hashtags]
+Reels: [hashtags]
+YouTube: [hashtags]
+Facebook: [hashtags]`;
+
+  if (isTransform && charSheet) {
+    prompt += `\n\nCHARACTER SHEET MODE (TRANSFORMATION):
+Use this existing character as the base. All image prompts must reference and stay consistent with this character description:
+"${charSheet}"
+Add transformation/emotion/action context to each scene while keeping the character visually identical.`;
+  }
+
+  if (isSeries && seriesContext) {
+    prompt += `\n\nSERIES CONTEXT:
+${seriesContext}
+Maintain character continuity. Reference events from previous episodes naturally.`;
+  }
+
+  return prompt;
+}
+
+// ========== GENERATE ==========
+async function generateClip() {
+  const topic = document.getElementById('topic').value.trim();
+  if (!topic) { alert('กรุณาใส่ topic ก่อนครับ'); return; }
+
+  const key = sessionStorage.getItem(selectedAI + '_key');
+  if (!key) {
+    alert(`กรุณาใส่ ${selectedAI === 'gemini' ? 'Gemini' : 'OpenAI'} API Key ใน Settings ก่อนครับ`);
+    showTab('settings');
+    return;
+  }
+
+  const isTransform = document.getElementById('charSheetMode').checked;
+  const charSheet = document.getElementById('charSheetDesc').value.trim();
+  const charSheetImg = charSheetImageData['single'];
+
+  let userInput = `Topic: ${topic}\n`;
+  if (currentMode === 'manual') {
+    const char = document.getElementById('character').value;
+    const world = document.getElementById('world').value;
+    const tone = document.getElementById('tone').value;
+    const ending = document.getElementById('ending').value;
+    const hook = document.getElementById('hook').value;
+    const vstyle = document.getElementById('vstyle').value;
+    if (char) userInput += `Character: ${char}\n`;
+    if (world) userInput += `World: ${world}\n`;
+    if (tone) userInput += `Tone: ${tone}\n`;
+    if (ending) userInput += `Ending Style: ${ending}\n`;
+    if (hook) userInput += `Hook Style: ${hook}\n`;
+    if (vstyle) userInput += `Visual Style: ${vstyle}\n`;
+  }
+  if (selectedEmotions.length > 0) {
+    userInput += `Character Emotions: ${selectedEmotions.join(', ')}\n`;
+  }
+  if (currentMode === 'auto') {
+    userInput += `\nAuto-select all style/world/hook/ending from libraries to maximize viral potential.`;
+  }
+
+  setLoading(true);
+  document.getElementById('outputContainer').innerHTML = '';
+  document.getElementById('loadingText').textContent = selectedAI === 'gemini' ? 'กำลังเลือก Gemini model...' : 'กำลังเชื่อมต่อ OpenAI...';
+
+  try {
+    let result;
+    if (selectedAI === 'gemini') {
+      result = await callGemini(key, buildSystemPrompt(isTransform, charSheet, false, ''), userInput, charSheetImg);
+    } else {
+      result = await callOpenAI(key, buildSystemPrompt(isTransform, charSheet, false, ''), userInput, charSheetImg);
+    }
+    renderOutput(result, 'outputContainer');
+    if (document.getElementById('autoCopy').checked) {
+      navigator.clipboard.writeText(result);
+    }
+  } catch (e) {
+    document.getElementById('outputContainer').innerHTML = `<div style="color:var(--accent3);padding:20px">❌ Error: ${e.message}</div>`;
+  }
+
+  setLoading(false);
+}
+
+// ========== SERIES ==========
+function generateEpList() {
+  const count = parseInt(document.getElementById('epCount').value);
+  const list = document.getElementById('episodeList');
+  list.innerHTML = '';
+  for (let i = 1; i <= count; i++) {
+    list.innerHTML += `
+      <div class="episode-item" id="ep-${i}">
+        <div class="ep-num">EP.${i}</div>
+        <input class="ep-input" id="epTopic-${i}" placeholder="กำหนดเนื้อเรื่องตอนที่ ${i} หรือปล่อยว่างให้ AI คิดให้...">
+        <div class="ep-status ${i === 1 ? 'current' : ''}" id="epStatus-${i}">${i === 1 ? 'กำลังทำ' : 'รอ'}</div>
+      </div>`;
+  }
+  currentEpisode = 1;
+}
+
+async function generateCurrentEp() {
+  const count = parseInt(document.getElementById('epCount').value);
+  if (currentEpisode > count) { alert('สร้างครบทุกตอนแล้วครับ'); return; }
+
+  const key = sessionStorage.getItem(selectedAI + '_key');
+  if (!key) { alert('กรุณาใส่ API Key ใน Settings ก่อน'); return; }
+
+  const seriesName = document.getElementById('seriesName').value || 'Untitled Series';
+  const seriesChar = document.getElementById('seriesChar').value || '';
+  const charSheet = document.getElementById('seriesCharSheet').value || '';
+  const charSheetImg = charSheetImageData['series'];
+  const tone = document.getElementById('seriesTone').value || 'auto';
+  const epTopic = document.getElementById('epTopic-' + currentEpisode).value || `Episode ${currentEpisode} - auto generate`;
+
+  const seriesContext = `Series Name: ${seriesName}\nMain Character: ${seriesChar}\nSeries Tone: ${tone}\nEpisode: ${currentEpisode} of ${count}\nEpisode Topic: ${epTopic}`;
+
+  document.getElementById('epStatus-' + currentEpisode).textContent = '...';
+  document.getElementById('seriesOutput').style.display = 'block';
+
+  try {
+    const result = await (selectedAI === 'gemini'
+      ? callGemini(key, buildSystemPrompt(!!(charSheet||charSheetImg), charSheet, true, seriesContext), `Series Episode ${currentEpisode}: ${epTopic}`, charSheetImg)
+      : callOpenAI(key, buildSystemPrompt(!!(charSheet||charSheetImg), charSheet, true, seriesContext), `Series Episode ${currentEpisode}: ${epTopic}`, charSheetImg));
+
+    const container = document.getElementById('seriesOutputContainer');
+    const epDiv = document.createElement('div');
+    epDiv.innerHTML = `<div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--warning);padding:8px 0 4px;letter-spacing:1px">━━ ${seriesName} EP.${currentEpisode} ━━</div>`;
+    container.appendChild(epDiv);
+    renderOutput(result, 'seriesOutputContainer', true);
+
+    document.getElementById('epStatus-' + currentEpisode).textContent = 'เสร็จ';
+    document.getElementById('epStatus-' + currentEpisode).className = 'ep-status done';
+
+    currentEpisode++;
+    if (currentEpisode <= count) {
+      document.getElementById('epStatus-' + currentEpisode).textContent = 'กำลังทำ';
+      document.getElementById('epStatus-' + currentEpisode).className = 'ep-status current';
+    }
+  } catch(e) {
+    document.getElementById('epStatus-' + currentEpisode).textContent = 'Error';
+  }
+}
+
+async function generateAllEps() {
+  const count = parseInt(document.getElementById('epCount').value);
+  for (let i = currentEpisode; i <= count; i++) {
+    await generateCurrentEp();
+    await new Promise(r => setTimeout(r, 1000));
+  }
+}
+
+// ========== API CALLS ==========
+
+// Cache models ที่ใช้งานได้จริง
+let _geminiTextModel = null;
+let _geminiVisionModel = null;
+
+async function getAvailableGeminiModels(key) {
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${key}`
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (data.models || [])
+      .filter(m => m.supportedGenerationMethods?.includes('generateContent'))
+      .map(m => m.name.replace('models/', ''));
+  } catch(e) {
+    return [];
+  }
+}
+
+async function getBestGeminiModel(key, needVision = false) {
+  // ใช้ cache ถ้ามีแล้ว
+  if (!needVision && _geminiTextModel) return _geminiTextModel;
+  if (needVision && _geminiVisionModel) return _geminiVisionModel;
+
+  const available = await getAvailableGeminiModels(key);
+  console.log('Available Gemini models:', available);
+
+  // Priority list
+  const visionPriority = ['gemini-1.5-pro', 'gemini-1.5-flash'];
+  const textPriority   = ['gemini-1.5-flash', 'gemini-1.5-pro'];
+
+  const priority = needVision ? visionPriority : textPriority;
+
+  // เลือก model แรกที่ available
+  for (const p of priority) {
+    const matched = available.find(a => a === p || a.startsWith(p));
+    if (matched) {
+      if (needVision) _geminiVisionModel = matched;
+      else _geminiTextModel = matched;
+      return matched;
+    }
+  }
+
+  // fallback: เอา model แรกที่มี
+  if (available.length > 0) {
+    const m = available[0];
+    if (needVision) _geminiVisionModel = m;
+    else _geminiTextModel = m;
+    return m;
+  }
+
+  return null;
+}
+
+async function callGeminiModel(key, model, parts) {
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: { temperature: 0.9, maxOutputTokens: 4096 }
+      })
+    }
+  );
+  if (!res.ok) {
+    const errData = await res.json().catch(() => ({}));
+    const msg = errData?.error?.message || res.statusText;
+    throw new Error(`${res.status}: ${msg}`);
+  }
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
+}
+
+async function callGemini(key, systemPrompt, userInput, imageData = null) {
+  const needVision = !!imageData;
+  const model = await getBestGeminiModel(key, needVision);
+  if (!model) throw new Error('ไม่พบ Gemini model ที่ใช้งานได้ — กรุณาตรวจสอบ API Key');
+  console.log(`Using Gemini model: ${model}`);
+
+  const parts = [];
+  if (imageData) {
+    const base64 = imageData.split(',')[1];
+    const mimeType = imageData.match(/data:(.*);base64/)[1];
+    parts.push({ text: 'Character Sheet reference:' });
+    parts.push({ inline_data: { mime_type: mimeType, data: base64 } });
+    parts.push({ text: systemPrompt + '\n\nUSER INPUT:\n' + userInput });
+  } else {
+    parts.push({ text: systemPrompt + '\n\nUSER INPUT:\n' + userInput });
+  }
+
+  return await callGeminiModel(key, model, parts);
+}
+
+async function callGeminiAffiliate(key, systemPrompt, userInput, imageParts) {
+  const model = await getBestGeminiModel(key, true);
+  if (!model) throw new Error('ไม่พบ Gemini vision model — กรุณาตรวจสอบ API Key');
+  console.log(`Using Gemini vision model: ${model}`);
+
+  const parts = [];
+  imageParts.forEach((img, i) => {
+    parts.push({ text: i === 0 ? 'Image 1 — Product:' : 'Image 2 — Character Sheet:' });
+    parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
+  });
+  parts.push({ text: systemPrompt + '\n\nUSER INPUT:\n' + userInput });
+
+  return await callGeminiModel(key, model, parts);
+}
+
+async function callOpenAI(key, systemPrompt, userInput, imageData = null) {
+  const userContent = [];
+  if (imageData) {
+    userContent.push({ type: 'image_url', image_url: { url: imageData } });
+    userContent.push({ type: 'text', text: 'นี่คือ Character Sheet ของตัวละครหลัก ให้ใช้ visual reference นี้ในทุก Image Prompt\n\n' + userInput });
+  } else {
+    userContent.push({ type: 'text', text: userInput });
+  }
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+    body: JSON.stringify({
+      model: 'gpt-4o',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userContent }
+      ],
+      temperature: 0.9, max_tokens: 4096
+    })
+  });
+  if (!res.ok) throw new Error(`OpenAI API Error: ${res.status}`);
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content || 'ไม่ได้รับ response';
+}
+
+// ========== RENDER OUTPUT ==========
+function renderOutput(text, containerId, append = false) {
+  const container = document.getElementById(containerId);
+  if (!append) container.innerHTML = '';
+
+  const scenes = text.split(/(?=🎬 SCENE)/);
+
+  scenes.forEach(block => {
+    if (!block.trim()) return;
+
+    if (block.includes('🎬 SCENE')) {
+      const sceneNum = (block.match(/SCENE (\d+)/) || [])[1] || '?';
+      const sceneType = SCENE_TYPES[parseInt(sceneNum) - 1] || '';
+
+      const imgPrompt = extractSection(block, '📸 IMAGE PROMPT', ['🎥','💬','---']);
+      const camera = extractSection(block, '🎥 CAMERA', ['💬','---','🎬']);
+      const dialogue = extractSection(block, '💬 DIALOGUE', ['---','🎬','📱']);
+
+      const div = document.createElement('div');
+      div.className = 'scene-card';
+      div.innerHTML = `
+        <div class="scene-header">
+          <span class="scene-num">SCENE ${sceneNum}</span>
+          <span class="scene-type">${sceneType}</span>
+        </div>
+        <div class="scene-body">
+          ${imgPrompt ? `<div class="scene-section">
+            <div class="scene-section-title">Image Prompt</div>
+            <div class="scene-content">${imgPrompt.trim().replace(/\n/g,'<br>')}</div>
+          </div>` : ''}
+          ${camera ? `<div class="scene-section">
+            <div class="scene-section-title">Camera</div>
+            <div class="scene-content">${camera.trim()}</div>
+          </div>` : ''}
+          ${dialogue ? `<div class="scene-section">
+            <div class="scene-section-title">Dialogue</div>
+            <div class="scene-content dialogue-text">${dialogue.trim()}</div>
+          </div>` : ''}
+        </div>`;
+      container.appendChild(div);
+    } else if (block.includes('📱 POST METADATA') || block.includes('Caption') || block.includes('Hashtag')) {
+      const div = document.createElement('div');
+      div.className = 'meta-section';
+      div.innerHTML = `
+        <div class="meta-header">📱 POST METADATA</div>
+        <div class="meta-body">${block.replace('📱 POST METADATA','').trim().replace(/\n/g,'<br>')}</div>`;
+      container.appendChild(div);
+    }
+  });
+
+  if (container.innerHTML === '' || container.children.length === 0) {
+    container.innerHTML = `<div class="output-area">${text.replace(/\n/g,'<br>')}</div>`;
+  }
+}
+
+function extractSection(text, startMarker, endMarkers) {
+  const start = text.indexOf(startMarker);
+  if (start === -1) return '';
+  let end = text.length;
+  endMarkers.forEach(m => {
+    const idx = text.indexOf(m, start + startMarker.length);
+    if (idx !== -1 && idx < end) end = idx;
+  });
+  return text.slice(start + startMarker.length, end);
+}
+
+function setLoading(show) {
+  document.getElementById('loading').classList.toggle('active', show);
+  document.getElementById('generateBtn').disabled = show;
+  if (show) document.getElementById('outputContainer').innerHTML = '';
+}
+
+function copyAll(mode = 'single') {
+  const id = mode === 'single' ? 'outputContainer' : 'seriesOutputContainer';
+  const text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy ทั้งหมด', 2000);
+  });
+}
+
+// ========== AFFILIATE ==========
+let affImageData = { product: null, char: null };
+let affSelectedContent = 'ทำนาย/ดูดวง';
+let affSelectedAI = 'gemini';
+let affSelectedEmotions = [];
+
+function handleAffImage(input, type) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const base64 = e.target.result;
+    affImageData[type] = base64;
+    const previewId = type === 'product' ? 'affProductPreview' : 'affCharPreview';
+    const inputId = type === 'product' ? 'affProductImg' : 'affCharImg';
+    const icon = type === 'product' ? '🛍' : '🎭';
+    const preview = document.getElementById(previewId);
+    preview.className = 'charsheet-preview-img';
+    preview.innerHTML = `
+      <img src="${base64}" alt="${type}">
+      <div class="img-overlay">
+        <button class="img-overlay-btn change" onclick="event.stopPropagation();document.getElementById('${inputId}').click()">เปลี่ยน</button>
+        <button class="img-overlay-btn remove" onclick="event.stopPropagation();removeAffImage('${type}')">ลบ</button>
+      </div>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeAffImage(type) {
+  affImageData[type] = null;
+  const previewId = type === 'product' ? 'affProductPreview' : 'affCharPreview';
+  const inputId = type === 'product' ? 'affProductImg' : 'affCharImg';
+  const icon = type === 'product' ? '🛍' : '🎭';
+  const text = type === 'product' ? 'อัปโหลดรูปสินค้า' : 'อัปโหลด Character Sheet';
+  const sub = type === 'product' ? 'AI จะวิเคราะห์สินค้าอัตโนมัติ' : 'ภาพตัวละครที่จะถือ/โปรโมทสินค้า';
+  const preview = document.getElementById(previewId);
+  preview.className = 'charsheet-preview-empty';
+  preview.innerHTML = `<div class="upload-icon">${icon}</div><div class="upload-text">${text}</div><div class="upload-sub">${sub}</div>`;
+  document.getElementById(inputId).value = '';
+}
+
+function selectAffContent(el, val) {
+  document.querySelectorAll('.aff-content-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  affSelectedContent = val;
+}
+
+function selectAffAI(ai) {
+  affSelectedAI = ai;
+  document.getElementById('affAiGemini').classList.toggle('selected', ai === 'gemini');
+  document.getElementById('affAiOpenAI').classList.toggle('selected', ai === 'openai');
+}
+
+function toggleAffEmotion(el) {
+  el.classList.toggle('selected');
+  const emotion = el.textContent.replace(/^[^\w]+/, '').trim();
+  if (el.classList.contains('selected')) {
+    if (!affSelectedEmotions.includes(emotion)) affSelectedEmotions.push(emotion);
+  } else {
+    affSelectedEmotions = affSelectedEmotions.filter(e => e !== emotion);
+  }
+}
+
+function buildAffSystemPrompt() {
+  return `You are a Viral Affiliate Content Engine.
+
+Your job:
+1. ANALYZE the product image provided
+2. GENERATE a complete viral clip structure with TRANSFORMATION PROMPTS optimized for Flow AI (2-image generation)
+
+FLOW AI TRANSFORMATION CONCEPT:
+- Flow AI uses 2 images to generate 1 new image
+- Image 1 = Character Sheet (the character)
+- Image 2 = Product image (the product)
+- Output prompt tells Flow AI HOW to blend/transform: character holding/using/interacting with product
+
+OUTPUT FORMAT:
+
+🔍 PRODUCT ANALYSIS
+Product Name: [detected product name]
+Category: [product category]
+Key Features: [visual features detected]
+Color/Material: [colors and materials]
+Selling Point: [main benefit to highlight]
+
+---
+
+Then generate scenes based on scene count. For EACH SCENE output:
+
+🎬 SCENE [N] — [TYPE]
+
+📸 FLOW TRANSFORMATION PROMPT (EN)
+[Write a detailed English prompt for Flow AI that describes HOW to transform/blend the 2 images]
+Format: "[Character description] holding/using/interacting with [product description], [action], [emotion], [environment], [camera], [lighting], [style], [render quality]"
+This prompt must reference BOTH the character from Image 1 AND the product from Image 2.
+
+🎥 CAMERA
+[Cinematic camera shot]
+
+💬 DIALOGUE (TH)
+[Thai dialogue, rant/sell style, 8-14 words, matching tone]
+
+---
+
+After all scenes:
+
+📱 POST METADATA
+Caption: [Thai caption with product mention + CTA]
+CTA: [specific call to action — ปักตะกร้า / คอมเมนต์ / กดติดตาม]
+FOMO: [FOMO line in Thai]
+
+Hashtag:
+TikTok: [hashtags]
+Reels: [hashtags]
+YouTube: [hashtags]
+Facebook: [hashtags]`;
+}
+
+async function generateAffiliate() {
+  if (!affImageData.product) { alert('กรุณาอัปโหลดรูปสินค้าก่อนครับ'); return; }
+
+  const key = sessionStorage.getItem(affSelectedAI + '_key');
+  if (!key) {
+    alert(`กรุณาใส่ ${affSelectedAI === 'gemini' ? 'Gemini' : 'OpenAI'} API Key ใน Settings ก่อนครับ`);
+    showTab('settings');
+    return;
+  }
+
+  const tone = document.getElementById('affTone').value;
+  const vstyle = document.getElementById('affStyle').value;
+  const ending = document.getElementById('affEnding').value;
+  const sceneCount = document.getElementById('affSceneCount').value;
+  const emotions = affSelectedEmotions.length > 0 ? affSelectedEmotions.join(', ') : 'auto';
+
+  const userInput = `Content Type: ${affSelectedContent}
+Tone: ${tone}
+Visual Style: ${vstyle || 'auto'}
+Ending Style: ${ending || 'auto'}
+Number of Scenes: ${sceneCount}
+Character Emotions: ${emotions}
+${affImageData.char ? 'Character Sheet: provided as Image 2' : 'No character sheet provided — infer character from topic'}
+
+Generate ${sceneCount} scenes. Make it viral, engaging, and optimized for short-form video.
+Each FLOW TRANSFORMATION PROMPT must be ready to use directly in Flow AI with 2-image input.`;
+
+  setAffLoading(true);
+  document.getElementById('affOutputContainer').innerHTML = '';
+  document.getElementById('affAnalysisBox').style.display = 'none';
+
+  try {
+    let result;
+    // Build parts with images
+    const parts = [];
+
+    // Product image (required)
+    const prodBase64 = affImageData.product.split(',')[1];
+    const prodMime = affImageData.product.match(/data:(.*);base64/)[1];
+    parts.push({ type: 'product', base64: prodBase64, mime: prodMime });
+
+    // Character image (optional)
+    if (affImageData.char) {
+      const charBase64 = affImageData.char.split(',')[1];
+      const charMime = affImageData.char.match(/data:(.*);base64/)[1];
+      parts.push({ type: 'char', base64: charBase64, mime: charMime });
+    }
+
+    if (affSelectedAI === 'gemini') {
+      result = await callGeminiAffiliate(key, buildAffSystemPrompt(), userInput, parts);
+    } else {
+      result = await callOpenAIAffiliate(key, buildAffSystemPrompt(), userInput, parts);
+    }
+
+    renderAffOutput(result);
+  } catch(e) {
+    document.getElementById('affOutputContainer').innerHTML = `<div style="color:var(--accent3);padding:20px">❌ Error: ${e.message}</div>`;
+  }
+
+  setAffLoading(false);
+}
+
+async function callGeminiAffiliate(key, systemPrompt, userInput, imageParts) {
+  const parts = [];
+  imageParts.forEach((img, i) => {
+    parts.push({ text: i === 0 ? 'Image 1 — Product:' : 'Image 2 — Character Sheet:' });
+    parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
+  });
+  parts.push({ text: systemPrompt + '\n\nUSER INPUT:\n' + userInput });
+
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${key}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts }],
+      generationConfig: { temperature: 0.85, maxOutputTokens: 4096 }
+    })
+  });
+  if (!res.ok) {
+    let em = res.status;
+    try { const e = await res.clone().json(); em = res.status + ' — ' + (e?.error?.message || ''); } catch(e) {}
+    throw new Error('Gemini Error: ' + em);
+  }
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || 'ไม่ได้รับ response';
+}
+
+async function callOpenAIAffiliate(key, systemPrompt, userInput, imageParts) {
+  const userContent = [];
+  imageParts.forEach((img, i) => {
+    userContent.push({ type: 'text', text: i === 0 ? 'Image 1 — Product:' : 'Image 2 — Character Sheet:' });
+    userContent.push({ type: 'image_url', image_url: { url: `data:${img.mime};base64,${img.base64}` } });
+  });
+  userContent.push({ type: 'text', text: userInput });
+
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+    body: JSON.stringify({
+      model: 'gpt-4o',
+      messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userContent }],
+      temperature: 0.85, max_tokens: 4096
+    })
+  });
+  if (!res.ok) throw new Error(`OpenAI Error: ${res.status}`);
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content || 'ไม่ได้รับ response';
+}
+
+function renderAffOutput(text) {
+  const container = document.getElementById('affOutputContainer');
+  container.innerHTML = '';
+
+  // Extract product analysis
+  const analysisMatch = text.match(/🔍 PRODUCT ANALYSIS([\s\S]*?)(?=🎬|---)/);
+  if (analysisMatch) {
+    document.getElementById('affAnalysisBox').style.display = 'block';
+    document.getElementById('affAnalysisContent').innerHTML = analysisMatch[1].trim().replace(/\n/g, '<br>');
+  }
+
+  // Extract scenes
+  const scenes = text.split(/(?=🎬 SCENE)/);
+  scenes.forEach(block => {
+    if (!block.includes('🎬 SCENE')) return;
+
+    const sceneNum = (block.match(/SCENE (\d+)/) || [])[1] || '?';
+    const sceneType = (block.match(/SCENE \d+ — ([^\n]+)/) || [])[1] || '';
+
+    const flowPrompt = extractSection(block, '📸 FLOW TRANSFORMATION PROMPT', ['🎥','💬','---','🎬']);
+    const camera = extractSection(block, '🎥 CAMERA', ['💬','---','🎬']);
+    const dialogue = extractSection(block, '💬 DIALOGUE', ['---','🎬','📱']);
+
+    const div = document.createElement('div');
+    div.className = 'flow-prompt-block';
+    div.innerHTML = `
+      <div class="flow-prompt-header">
+        <span class="flow-prompt-label">SCENE ${sceneNum} — ${sceneType}</span>
+        <button class="copy-btn" onclick="copyText(this, \`${(flowPrompt||'').trim().replace(/`/g,"'")}\`)">Copy Prompt</button>
+      </div>
+      <div class="flow-prompt-body">
+        ${flowPrompt ? `<div style="font-size:11px;color:var(--text3);margin-bottom:6px;font-family:'Space Mono',monospace">FLOW TRANSFORMATION PROMPT</div>
+        <div class="flow-prompt-en">${(flowPrompt||'').trim().replace(/\n/g,'<br>')}</div>` : ''}
+        ${camera ? `<div style="font-size:11px;color:var(--text3);margin:10px 0 4px;font-family:'Space Mono',monospace">CAMERA</div>
+        <div style="font-size:13px;color:var(--text2)">${camera.trim()}</div>` : ''}
+        ${dialogue ? `<div style="font-size:11px;color:var(--text3);margin:10px 0 4px;font-family:'Space Mono',monospace">DIALOGUE</div>
+        <div class="dialogue-chip">${dialogue.trim()}</div>` : ''}
+      </div>`;
+    container.appendChild(div);
+  });
+
+  // Metadata
+  if (text.includes('📱 POST METADATA')) {
+    const metaStart = text.indexOf('📱 POST METADATA');
+    const metaText = text.slice(metaStart);
+    const div = document.createElement('div');
+    div.className = 'meta-section';
+    div.innerHTML = `
+      <div class="meta-header">📱 POST METADATA</div>
+      <div class="meta-body">${metaText.replace('📱 POST METADATA','').trim().replace(/\n/g,'<br>')}</div>`;
+    container.appendChild(div);
+  }
+
+  if (container.innerHTML === '') {
+    container.innerHTML = `<div class="output-area">${text.replace(/\n/g,'<br>')}</div>`;
+  }
+}
+
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy Prompt', 2000);
+  });
+}
+
+function copyAffOutput() {
+  const text = document.getElementById('affOutputContainer').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    event.target.textContent = 'Copied!';
+    setTimeout(() => event.target.textContent = 'Copy ทั้งหมด', 2000);
+  });
+}
+
+function setAffLoading(show) {
+  document.getElementById('affLoading').classList.toggle('active', show);
+  document.getElementById('affGenerateBtn').disabled = show;
+  if (show) document.getElementById('affLoadingText').textContent = 'วิเคราะห์สินค้าและสร้าง prompt...';
+}
+
+// ========== INIT ==========
+generateEpList();
+updateApiStatus();
+
+// ========== MOBILE TOUCH IMPROVEMENTS ==========
+(function() {
+  // ป้องกัน double-tap zoom บน iOS
+  let lastTap = 0;
+  document.addEventListener('touchend', function(e) {
+    const now = Date.now();
+    if (now - lastTap < 300) e.preventDefault();
+    lastTap = now;
+  }, { passive: false });
+
+  // เพิ่ม active state บน touch สำหรับ buttons
+  document.querySelectorAll('.btn, .btn-generate, .emotion-tag, .aff-content-btn, .ai-option, .tab').forEach(el => {
+    el.addEventListener('touchstart', function() {
+      this.style.opacity = '0.75';
+    }, { passive: true });
+    el.addEventListener('touchend', function() {
+      this.style.opacity = '';
+    }, { passive: true });
+  });
+
+  // Scroll output ไปที่ผลลัพธ์อัตโนมัติบนมือถือ
+  const isMobile = window.innerWidth <= 768;
+  if (isMobile) {
+    const observer = new MutationObserver(function(mutations) {
+      mutations.forEach(function(m) {
+        if (m.addedNodes.length > 0) {
+          const target = m.target;
+          if (target.id === 'outputContainer' || target.id === 'affOutputContainer' || target.id === 'seriesOutputContainer') {
+            setTimeout(() => {
+              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+          }
+        }
+      });
+    });
+    ['outputContainer', 'affOutputContainer', 'seriesOutputContainer'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el, { childList: true });
+    });
+  }
+})();
+</script>
+</body>
+</html>
